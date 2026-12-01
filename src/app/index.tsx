@@ -37,6 +37,7 @@ export default function Index() {
       />
       <Button title="Capturer" onPress={testAdd} />
       <Link href="/pokedex">Pokedex</Link>
+      <Link href="/encounter">Capturer un Pokemon</Link>
     </View>
   );
 }
