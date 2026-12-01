@@ -57,3 +57,14 @@ export type PokemonListDto = {
     url: string;
   }[];
 };
+
+export type PokemonByTypeDto = {
+  name: string;
+  pokemon: {
+    pokemon: TypePokemon;
+  }[];
+};
+
+export type TypePokemon = {
+  url: string;
+};
