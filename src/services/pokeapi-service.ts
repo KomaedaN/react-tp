@@ -19,7 +19,6 @@ export function convertPokemonData(dto: PokemonDto): Pokemon {
         : undefined,
     type1: dto.types[0]?.type.name ?? "unknown",
     type2: dto.types[1]?.type.name,
-    isFavorite: false,
   };
 }
 export async function fetchPokemonFromUrl(url: string): Promise<Pokemon> {

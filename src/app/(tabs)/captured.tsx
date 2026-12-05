@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -38,7 +38,16 @@ export default function CapturedScreen() {
   return (
     <View style={styles.page}>
       <Text style={styles.title}>Mes Pokémon ({pokemons.length})</Text>
-      <PokemonCard pokemons={pokemons} col={2} />
+      <PokemonCard
+        pokemons={pokemons}
+        col={2}
+        onPressPokemon={(pokemon) =>
+          router.push({
+            pathname: "/pokemon/[id]",
+            params: { id: pokemon.number },
+          })
+        }
+      />
     </View>
   );
 }
