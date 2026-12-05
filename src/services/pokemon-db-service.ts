@@ -1,5 +1,5 @@
 import { CapturedPokemon } from "@/models/pokemon-db";
-import { setDoc, doc } from "firebase/firestore";
+import { setDoc, doc, getDocs } from "firebase/firestore";
 import { db } from "./firebase";
 import { collection } from "firebase/firestore";
 
@@ -17,4 +17,7 @@ export async function addCapturedPokemon(
   });
 }
 
-export async function updateCapturedPokemon() {}
+export async function getCapturedPokemonIds(uid: string): Promise<number[]> {
+  const snapshot = await getDocs(pokemonsOf(uid));
+  return snapshot.docs.map((el) => Number(el.id));
+}

@@ -8,12 +8,17 @@ import {
 
 import { useAuth } from "@/hooks/use-auth";
 import { useWeather } from "@/hooks/use-weather";
+import { PokemonCard } from "@/components/pokemon/pokemon-card";
+import { useSpawnPokemons } from "@/hooks/use-pokemon-spawn-parameters";
+import { useCapturePokemon } from "@/hooks/use-weather";
 
 export default function WeatherScreen() {
   const { user } = useAuth();
-  const { state, reload } =
-    useWeather(user?.address);
-
+  const { state, reload } = useWeather(user?.address);
+  const { pokemons, respawn } = useSpawnPokemons(
+    state.status === "success" ? state.weather : undefined,
+  );
+  const { capture } = useCapturePokemon();
   if (state.status === "loading") {
     return (
       <View style={styles.container}>
@@ -28,10 +33,7 @@ export default function WeatherScreen() {
       <View style={styles.container}>
         <Text>{state.message}</Text>
 
-        <Pressable
-          onPress={reload}
-          style={styles.button}
-        >
+        <Pressable onPress={reload} style={styles.button}>
           <Text>Réessayer</Text>
         </Pressable>
       </View>
@@ -40,31 +42,27 @@ export default function WeatherScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        Météo actuelle
-      </Text>
+      <Text style={styles.title}>Météo actuelle</Text>
 
-      <Text>
-        Température : {state.weather.temperature} °C
-      </Text>
+      <Text>Température : {state.weather.temperature} °C</Text>
 
-      <Text>
-        Précipitations : {state.weather.precipitation} mm
-      </Text>
+      <Text>Précipitations : {state.weather.precipitation} mm</Text>
 
-      <Text>
-        Condition : {state.weather.condition}
-      </Text>
+      <Text>Condition : {state.weather.condition}</Text>
 
-      <Text>
-        Vent : {state.weather.wind} km/h
-      </Text>
+      <Text>Vent : {state.weather.wind} km/h</Text>
 
-      <Pressable
-        onPress={reload}
-        style={styles.button}
-      >
-        <Text>Actualiser</Text>
+      <Pressable onPress={reload} style={styles.button}>
+        <Text>Actualiser la météo</Text>
+      </Pressable>
+
+      {pokemons.length > 0 ? (
+        <PokemonCard pokemons={pokemons} col={2} onPressPokemon={capture} />
+      ) : (
+        <ActivityIndicator />
+      )}
+      <Pressable onPress={respawn} style={styles.button}>
+        <Text>Nouveaux Pokémon</Text>
       </Pressable>
     </View>
   );

@@ -8,62 +8,31 @@ import {
   TextInput,
 } from "react-native";
 import { Link } from "expo-router";
-import { getRangePokemonFromAPI } from "@/services/pokeapi-service";
-import { useEffect, useState } from "react";
-import { Pokemon } from "@/models/pokemon-api";
-import { TypeBadge } from "@/components/type-badge";
-
-const PAR_PAGE = 21;
+import { PokemonCard } from "@/components/pokemon/pokemon-card";
+import { usePokedex } from "@/hooks/use-pokedex";
 
 export default function Pokedex() {
-  const totalPages = 48;
-  const [page, setPage] = useState(1);
-  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
-  const [inputPage, setInputPage] = useState("1");
+  const {
+    pokemons,
+    page,
+    totalPages,
+    inputPage,
+    setInputPage,
+    selectPageNumber,
+  } = usePokedex();
 
-  function selectPageNumber(selectNumber: number) {
-    const nextPage = Number.isNaN(selectNumber)
-      ? page
-      : Math.min(Math.max(selectNumber, 1), totalPages);
-    setPage(nextPage);
-    setInputPage(String(nextPage));
-  }
-
-  useEffect(() => {
-    setInputPage(String(page));
-    const startId = (page - 1) * PAR_PAGE + 1;
-    getRangePokemonFromAPI(PAR_PAGE, startId).then((data) => {
-      setPokemons(data);
-    });
-  }, [page]);
   return (
     <View style={styles.page}>
-      <FlatList
-        data={pokemons}
-        numColumns={3}
-        keyExtractor={(pokemon) => String(pokemon.number)}
-        renderItem={({ item }) => (
-          <View style={styles.cellule}>
-            <View style={styles.card}>
-              <Image
-                style={styles.sprite}
-                source={{ uri: item.animatedSprite ?? item.sprite }}
-              />
-              <Text>#{item.number}</Text>
-              <View style={styles.types}>
-                <TypeBadge type={item.type1} />
-                {item.type2 && <TypeBadge type={item.type2} />}
-              </View>
-              <Text numberOfLines={1}>{item.name}</Text>
-            </View>
-          </View>
-        )}
-      />
+      {pokemons.length > 0 ? (
+        <PokemonCard pokemons={pokemons} col={2} />
+      ) : (
+        <Text>Chargement...</Text>
+      )}
       <Link href="/">Accueil</Link>
       <View style={styles.pagination}>
         <Button
           title="Précédent"
-          onPress={() => setPage(page - 1)}
+          onPress={() => selectPageNumber(page - 1)}
           disabled={page === 1}
         />
         <View style={styles.selecteur}>
@@ -86,7 +55,7 @@ export default function Pokedex() {
         </View>
         <Button
           title="Suivant"
-          onPress={() => setPage(page + 1)}
+          onPress={() => selectPageNumber(page + 1)}
           disabled={page === totalPages}
         />
       </View>
@@ -104,7 +73,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   cellule: {
-    width: "33.33%",
+    width: "50%",
     padding: 4,
   },
   card: {

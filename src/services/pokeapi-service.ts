@@ -37,7 +37,7 @@ export async function fetchPokemon(id: number) {
   return fetchPokemonFromUrl(`${API_URL}/${id}`);
 }
 
-export async function fetchPokemonByType(type: string) {
+export async function fetchPokemonByType(type: string, count = 3) {
   const url = POKEMON_BY_TYPE_API_URL;
   if (!url) {
     throw new Error("L'API n'est pas valide");
@@ -49,8 +49,10 @@ export async function fetchPokemonByType(type: string) {
   if (data.pokemon.length === 0) {
     throw new Error("Aucun pokemon pour ce type");
   }
-  const choice = data.pokemon[Math.floor(Math.random() * data.pokemon.length)];
-  return fetchPokemonFromUrl(choice.pokemon.url);
+  const choice = [...data.pokemon]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, count);
+  return Promise.all(choice.map((el) => fetchPokemonFromUrl(el.pokemon.url)));
 }
 
 export function getRangePokemonFromAPI(range: number, startId: number) {
