@@ -5,7 +5,7 @@ export type Pokemon = {
   animatedSprite?: string;
   type1: string;
   type2?: string;
-  isFavorite: boolean;
+  description?: string;
 };
 
 export type PokemonFilter = {
@@ -32,8 +32,7 @@ export function matchesPokemonFilter(
     pokemon.type1 === filters.type ||
     pokemon.type2 === filters.type;
 
-  const matchesFavorite = !filters.onlyFavorites || pokemon.isFavorite;
-  return matchesQuery && matchesType && matchesFavorite;
+  return matchesQuery && matchesType;
 }
 
 export type NamedApiResourceDto = {
