@@ -1,24 +1,27 @@
-import { useAuth } from "@/hooks/use-auth";
-import { useWeather } from "@/hooks/use-weather";
-import { PokemonSpawnParameters } from "@/models/pokemon-spawn-parameters";
+import { useCallback, useEffect, useState } from "react";
+import { Pokemon } from "@/models/pokemon-api";
+import { Weather } from "@/models/weather";
+import { getRandomTypeForWeather } from "@/models/pokemon-spawn-parameters";
+import { fetchPokemonByType } from "@/services/pokeapi-service";
 
-export function usePokemonSpawnParameters():
-  | PokemonSpawnParameters
-  | undefined {
-  const { user } = useAuth();
+const SPAWN_COUNT = 4;
 
-  const { state } =
-    useWeather(user?.address);
+export function useSpawnPokemons(weather?: Weather) {
+  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
 
-  if (
-    !user ||
-    state.status !== "success"
-  ) {
-    return undefined;
-  }
+  const spawn = useCallback(() => {
+    if (!weather) return;
+    const requests = Array.from({ length: SPAWN_COUNT }, () =>
+      fetchPokemonByType(getRandomTypeForWeather(weather), 1),
+    );
+    Promise.all(requests)
+      .then((results) => setPokemons(results.flat()))
+      .catch((error) => console.log("Erreur lors du chargement: ", error));
+  }, [weather]);
 
-  return {
-    userId: user.uid,
-    weather: state.weather,
-  };
+  useEffect(() => {
+    spawn();
+  }, [spawn]);
+
+  return { pokemons, respawn: spawn };
 }

@@ -39,7 +39,19 @@ export default function TabsLayout() {
           ),
         }}
       />
-
+      <Tabs.Screen
+        name="captured"
+        options={{
+          title: "Mes Pokémon",
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="albums-outline"
+              size={size}
+              color={focused ? ACTIVE : INACTIVE}
+            />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="account"
         options={{
