@@ -12,19 +12,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: INACTIVE,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Accueil",
-          tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name="home-outline"
-              size={size}
-              color={focused ? ACTIVE : INACTIVE}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ href: null }} />
 
       <Tabs.Screen
         name="weather"
