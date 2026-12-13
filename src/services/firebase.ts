@@ -16,6 +16,8 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Sur le web, Firebase gère la persistance du navigateur.
+// Sur mobile, on utilise AsyncStorage.
 const app = initializeApp(firebaseConfig);
 export const auth =
   Platform.OS === "web"
