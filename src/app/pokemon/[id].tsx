@@ -1,7 +1,9 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
+  Alert,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -13,8 +15,17 @@ import { useCapturedPokemon } from "@/hooks/use-captured-pokemon";
 
 export default function EditCapturedPokemonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { pokemon, description, setDescription, loading, saving, error, save } =
-    useCapturedPokemon(Number(id));
+  const {
+    pokemon,
+    description,
+    setDescription,
+    loading,
+    saving,
+    deleting,
+    error,
+    save,
+    remove,
+  } = useCapturedPokemon(Number(id));
 
   if (loading) {
     return (
@@ -35,6 +46,26 @@ export default function EditCapturedPokemonScreen() {
   async function handleSave() {
     const ok = await save();
     if (ok) router.back();
+  }
+
+  async function handleDelete() {
+    const ok = await remove();
+    if (ok) router.back();
+  }
+
+  function confirmDelete() {
+    const message = `Relâcher ${pokemon?.name} ? Cette action est définitive.`;
+
+    // Alert.alert ne fait rien sur le web : on passe par window.confirm.
+    if (Platform.OS === "web") {
+      if (window.confirm(message)) handleDelete();
+      return;
+    }
+
+    Alert.alert("Relâcher", message, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Relâcher", style: "destructive", onPress: handleDelete },
+    ]);
   }
 
   return (
@@ -61,11 +92,27 @@ export default function EditCapturedPokemonScreen() {
 
       {error !== "" && <Text style={styles.error}>{error}</Text>}
 
-      <Pressable onPress={handleSave} disabled={saving} style={styles.button}>
+      <Pressable
+        onPress={handleSave}
+        disabled={saving || deleting}
+        style={styles.button}
+      >
         {saving ? (
           <ActivityIndicator color="#fff" />
         ) : (
           <Text style={styles.buttonText}>Enregistrer</Text>
+        )}
+      </Pressable>
+
+      <Pressable
+        onPress={confirmDelete}
+        disabled={saving || deleting}
+        style={[styles.button, styles.deleteButton]}
+      >
+        {deleting ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Relâcher</Text>
         )}
       </Pressable>
     </View>
@@ -98,5 +145,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#0B7A70",
   },
+  deleteButton: { backgroundColor: "#b42318" },
   buttonText: { color: "#fff", fontWeight: "700" },
 });

@@ -1,5 +1,12 @@
 import { CapturedPokemon } from "@/models/pokemon-db";
-import { setDoc, doc, getDocs, updateDoc, getDoc } from "firebase/firestore";
+import {
+  setDoc,
+  doc,
+  getDocs,
+  updateDoc,
+  getDoc,
+  deleteDoc,
+} from "firebase/firestore";
 import { db } from "./firebase";
 import { collection } from "firebase/firestore";
 
@@ -42,4 +49,8 @@ export async function updateCapturedPokemon(
   description: string,
 ) {
   await updateDoc(doc(pokemonsOf(uid), String(pokemon_id)), { description });
+}
+
+export async function deleteCapturedPokemon(uid: string, pokemon_id: number) {
+  await deleteDoc(doc(pokemonsOf(uid), String(pokemon_id)));
 }

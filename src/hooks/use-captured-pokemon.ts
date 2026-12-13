@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Pokemon } from "@/models/pokemon-api";
 import { fetchPokemon } from "@/services/pokeapi-service";
 import {
+  deleteCapturedPokemon,
   getCapturedPokemon,
   updateCapturedPokemon,
 } from "@/services/pokemon-db-service";
@@ -16,6 +17,7 @@ export function useCapturedPokemon(pokemonId: number) {
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -53,5 +55,33 @@ export function useCapturedPokemon(pokemonId: number) {
     }
   }
 
-  return { pokemon, description, setDescription, loading, saving, error, save };
+  async function remove() {
+    if (!uid) return false;
+
+    setDeleting(true);
+    setError("");
+
+    try {
+      await deleteCapturedPokemon(uid, pokemonId);
+      return true;
+    } catch (e) {
+      console.error("Erreur suppression :", e);
+      setError("Impossible de relâcher ce Pokémon.");
+      return false;
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return {
+    pokemon,
+    description,
+    setDescription,
+    loading,
+    saving,
+    deleting,
+    error,
+    save,
+    remove,
+  };
 }
