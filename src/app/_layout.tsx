@@ -42,6 +42,8 @@ function RootNavigator() {
             title: "Pokémon",
           }}
         />
+
+        <Stack.Screen name="encounter/index" options={{ title: "Rencontre" }} />
       </Stack.Protected>
 
       {/* Routes accessibles uniquement si déconnecté */}

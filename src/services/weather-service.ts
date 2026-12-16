@@ -15,10 +15,10 @@ type WeatherResponse = {
 };
 
 type GeocodingResponse = {
-  results?: Array<{
+  results?: {
     latitude: number;
     longitude: number;
-  }>;
+  }[];
 };
 
 function toWeather(response: WeatherResponse): Weather {

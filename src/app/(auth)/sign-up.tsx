@@ -153,7 +153,7 @@ export default function SignUpScreen() {
           <ActivityIndicator color="#fff" />
         ) : (
           <Text style={styles.buttonText}>
-            S'inscrire
+            {"S'inscrire"}
           </Text>
         )}
       </Pressable>
@@ -162,7 +162,7 @@ export default function SignUpScreen() {
         href="/(auth)/sign-in"
         style={styles.link}
       >
-        J'ai déjà un compte
+        {"J'ai déjà un compte"}
       </Link>
     </View>
   );

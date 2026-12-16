@@ -2,13 +2,14 @@ import { CapturedPokemon } from "@/models/pokemon-db";
 import {
   setDoc,
   doc,
-  getDocs,
+  onSnapshot,
   updateDoc,
   getDoc,
   deleteDoc,
+  getDocs,
+  collection,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { collection } from "firebase/firestore";
 
 function pokemonsOf(uid: string) {
   return collection(db, "users", uid, "capturedPokemons");
@@ -18,20 +19,32 @@ export async function addCapturedPokemon(
   uid: string,
   pokemon_id: number,
   description: string,
-) {
-  await setDoc(doc(pokemonsOf(uid), String(pokemon_id)), {
+): Promise<boolean> {
+  const ref = doc(pokemonsOf(uid), String(pokemon_id));
+  const snapshot = await getDoc(ref);
+  if (snapshot.exists()) return false;
+  await setDoc(ref, {
     description,
   });
+  return true;
 }
 
-export async function getCapturedPokemons(
+export function subscribeToCapturedPokemons(
   uid: string,
-): Promise<CapturedPokemon[]> {
-  const snapshot = await getDocs(pokemonsOf(uid));
-  return snapshot.docs.map((d) => ({
-    pokemon_id: Number(d.id),
-    description: d.data().description ?? "",
-  }));
+  onChange: (captured: CapturedPokemon[]) => void,
+  onError: (error: Error) => void,
+) {
+  return onSnapshot(
+    pokemonsOf(uid),
+    (snapshot) =>
+      onChange(
+        snapshot.docs.map((d) => ({
+          pokemon_id: Number(d.id),
+          description: d.data().description ?? "",
+        })),
+      ),
+    onError,
+  );
 }
 
 export async function getCapturedPokemon(
@@ -53,4 +66,9 @@ export async function updateCapturedPokemon(
 
 export async function deleteCapturedPokemon(uid: string, pokemon_id: number) {
   await deleteDoc(doc(pokemonsOf(uid), String(pokemon_id)));
+}
+
+export async function deleteAllCapturedPokemons(uid: string) {
+  const snapshot = await getDocs(pokemonsOf(uid));
+  await Promise.all(snapshot.docs.map((d) => deleteDoc(d.ref)));
 }

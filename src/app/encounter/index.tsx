@@ -1,33 +1,20 @@
-import {
-  View,
-  Text,
-  FlatList,
-  Image,
-  StyleSheet,
-  Button,
-  TextInput,
-} from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pokemon } from "@/models/pokemon-api";
-import { fetchPokemonByType } from "@/services/pokeapi-service";
 import { PokemonCard } from "@/components/pokemon/pokemon-card";
+import { StateMessage } from "@/components/ui/state-message";
+import { useEncounter } from "@/hooks/use-encounter";
 
 export default function Encouter() {
-  const [pokemon, setPokemon] = useState<Pokemon[]>([]);
-  useEffect(() => {
-    fetchPokemonByType("water")
-      .then(setPokemon)
-      .catch((error) =>
-        console.log(error("Erreur lors du chargement: ", error)),
-      );
-  }, []);
+  const { state } = useEncounter("water");
   return (
     <View style={styles.page}>
-      {pokemon ? (
-        <PokemonCard pokemons={pokemon} />
+      {state.status === "success" ? (
+        <PokemonCard pokemons={state.data} />
       ) : (
-        <Text>Chargement...</Text>
+        <StateMessage
+          loading={state.status === "loading"}
+          message={state.status === "error" ? state.message : "Chargement..."}
+        />
       )}
       <Link href="/">Accueil</Link>
     </View>

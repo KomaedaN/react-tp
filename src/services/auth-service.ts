@@ -16,6 +16,7 @@ import {
   createUserProfile,
   deleteUserProfile,
 } from "@/services/user-service";
+import { deleteAllCapturedPokemons } from "@/services/pokemon-db-service";
 import { UserProfile } from "@/models/user";
 
 export function translateAuthError(error: unknown): string {
@@ -106,6 +107,7 @@ export async function deleteAccount(
   await reauthenticateWithCredential(firebaseUser, credential);
 
   // On supprime d'abord le profil Firestore.
+  await deleteAllCapturedPokemons(firebaseUser.uid);
   await deleteUserProfile(firebaseUser.uid);
 
   // Puis on supprime le compte Firebase Authentication.

@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -9,78 +8,49 @@ import {
 } from "react-native";
 
 import { useAuth } from "@/hooks/use-auth";
-import { updateUserProfile } from "@/services/user-service";
+import { useProfile } from "@/hooks/use-profile";
 
 export default function AccountScreen() {
-  const { user, signOut, refreshProfile, removeAccount } = useAuth();
+  const { user, signOut, removeAccount } = useAuth();
+  const { updateProfile } = useProfile();
 
   const [pseudo, setPseudo] = useState(user?.pseudo ?? "");
   const [address, setAddress] = useState(user?.address ?? "");
   const [deletePassword, setDeletePassword] = useState("");
-
-  useEffect(() => {
-    setPseudo(user?.pseudo ?? "");
-    setAddress(user?.address ?? "");
-  }, [user?.pseudo, user?.address]);
+  const [message, setMessage] = useState("");
 
   if (!user) {
     return null;
   }
 
   async function handleUpdate() {
-    if (!user) {
-        return;
-    }
+    setMessage("");
 
     try {
-        console.log("Modification du profil...");
-        console.log("UID :", user.uid);
-
-        await updateUserProfile(user.uid, {
+      await updateProfile({
         pseudo: pseudo.trim(),
         address: address.trim(),
-        });
-
-        console.log("Profil modifié avec succès.");
-
-        await refreshProfile();
-
-        if (typeof window !== "undefined") {
-        window.alert("Profil mis à jour avec succès.");
-        } else {
-        Alert.alert(
-            "Profil",
-            "Le profil a été mis à jour.",
-        );
-        }
+      });
+      setMessage("Profil mis à jour avec succès.");
     } catch (error) {
-        console.error(
-        "Erreur modification profil :",
-        error,
-        );
-
-        const message =
+      setMessage(
         error instanceof Error
-            ? error.message
-            : "Impossible de modifier le profil.";
-
-        if (typeof window !== "undefined") {
-        window.alert(message);
-        } else {
-        Alert.alert("Profil", message);
-        }
+          ? error.message
+          : "Impossible de modifier le profil.",
+      );
     }
-    }
+  }
 
   async function handleDeleteAccount() {
+    setMessage("");
+
     try {
       await removeAccount(deletePassword);
 
       // Le listener Firebase mettra user à null.
       // Le Stack.Protected affichera les écrans d'authentification.
     } catch (error) {
-      Alert.alert(
-        "Suppression",
+      setMessage(
         error instanceof Error
           ? error.message
           : "Impossible de supprimer le compte.",
@@ -108,6 +78,8 @@ export default function AccountScreen() {
         placeholder="Adresse"
         style={styles.input}
       />
+
+      {message !== "" && <Text style={styles.message}>{message}</Text>}
 
       <Pressable onPress={handleUpdate} style={styles.button}>
         <Text style={styles.buttonText}>Enregistrer</Text>
@@ -179,5 +151,8 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#fff",
     fontWeight: "700",
+  },
+  message: {
+    fontWeight: "600",
   },
 });

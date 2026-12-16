@@ -1,8 +1,8 @@
+import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -74,8 +74,9 @@ export default function EditCapturedPokemonScreen() {
 
       <Image
         style={styles.sprite}
-        source={{ uri: pokemon.animatedSprite ?? pokemon.sprite }}
-        resizeMode="contain"
+        source={pokemon.animatedSprite ?? pokemon.sprite}
+        contentFit="contain"
+        cachePolicy="memory-disk"
       />
       <Text style={styles.title}>
         #{pokemon.number} {pokemon.name}

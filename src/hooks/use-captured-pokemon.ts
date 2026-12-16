@@ -23,18 +23,29 @@ export function useCapturedPokemon(pokemonId: number) {
   useEffect(() => {
     if (!uid) return;
 
+    let cancelled = false;
+
     Promise.all([fetchPokemon(pokemonId), getCapturedPokemon(uid, pokemonId)])
       .then(([apiPokemon, captured]) => {
         if (!captured) {
           throw new Error("Ce Pokémon n'est pas dans ta collection.");
         }
+        if (cancelled) return;
         setPokemon(apiPokemon);
         setDescription(captured.description);
       })
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Erreur de chargement."),
-      )
-      .finally(() => setLoading(false));
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Erreur de chargement.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [uid, pokemonId]);
 
   async function save() {
